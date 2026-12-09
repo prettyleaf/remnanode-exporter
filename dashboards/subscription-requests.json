@@ -3,11 +3,12 @@
   "title": "Remnawave — Subscription Requests",
   "description": "Who fetches subscription links, from where and with what. Built from the ioraw:export:subscription_requests stream.",
   "tags": [
-    "remnawave"
+    "remnawave",
+    "remnanode-exporter"
   ],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "editable": true,
   "graphTooltip": 1,
   "refresh": "1m",
@@ -15,7 +16,14 @@
     "from": "now-24h",
     "to": "now"
   },
-  "timepicker": {},
+  "timepicker": {
+    "refresh_intervals": [
+      "1m",
+      "5m",
+      "15m",
+      "1h"
+    ]
+  },
   "templating": {
     "list": [
       {
@@ -40,7 +48,6 @@
       "id": 1,
       "type": "stat",
       "title": "Requests",
-      "description": "",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "${ds}"
@@ -49,7 +56,7 @@
         "x": 0,
         "y": 0,
         "w": 4,
-        "h": 4
+        "h": 3
       },
       "targets": [
         {
@@ -67,7 +74,6 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "decimals": null,
           "color": {
             "mode": "thresholds"
           },
@@ -80,7 +86,8 @@
               }
             ]
           },
-          "mappings": []
+          "mappings": [],
+          "noValue": "0"
         },
         "overrides": []
       },
@@ -93,17 +100,18 @@
           "values": false
         },
         "orientation": "auto",
-        "textMode": "auto",
-        "colorMode": "text",
+        "textMode": "value",
+        "colorMode": "none",
         "graphMode": "none",
-        "justifyMode": "auto"
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
       }
     },
     {
       "id": 2,
       "type": "stat",
       "title": "Accounts",
-      "description": "",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "${ds}"
@@ -112,7 +120,7 @@
         "x": 4,
         "y": 0,
         "w": 4,
-        "h": 4
+        "h": 3
       },
       "targets": [
         {
@@ -130,7 +138,6 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "decimals": null,
           "color": {
             "mode": "thresholds"
           },
@@ -143,7 +150,8 @@
               }
             ]
           },
-          "mappings": []
+          "mappings": [],
+          "noValue": "0"
         },
         "overrides": []
       },
@@ -156,17 +164,18 @@
           "values": false
         },
         "orientation": "auto",
-        "textMode": "auto",
-        "colorMode": "text",
+        "textMode": "value",
+        "colorMode": "none",
         "graphMode": "none",
-        "justifyMode": "auto"
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
       }
     },
     {
       "id": 3,
       "type": "stat",
       "title": "Distinct addresses",
-      "description": "",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "${ds}"
@@ -175,7 +184,7 @@
         "x": 8,
         "y": 0,
         "w": 4,
-        "h": 4
+        "h": 3
       },
       "targets": [
         {
@@ -193,7 +202,6 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "decimals": null,
           "color": {
             "mode": "thresholds"
           },
@@ -206,7 +214,8 @@
               }
             ]
           },
-          "mappings": []
+          "mappings": [],
+          "noValue": "0"
         },
         "overrides": []
       },
@@ -219,17 +228,18 @@
           "values": false
         },
         "orientation": "auto",
-        "textMode": "auto",
-        "colorMode": "text",
+        "textMode": "value",
+        "colorMode": "none",
         "graphMode": "none",
-        "justifyMode": "auto"
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
       }
     },
     {
       "id": 4,
       "type": "stat",
       "title": "Scripted share",
-      "description": "Fetches made by curl/python/bots rather than a VPN client.",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "${ds}"
@@ -238,7 +248,7 @@
         "x": 12,
         "y": 0,
         "w": 4,
-        "h": 4
+        "h": 3
       },
       "targets": [
         {
@@ -253,10 +263,10 @@
           "rawSql": "SELECT round(100 * countIf(ua_kind IN ('script', 'bot')) / nullIf(count(), 0), 1) AS pct\nFROM remnawave.sub_requests\nWHERE $__timeFilter(ts)"
         }
       ],
+      "description": "Fetches made by curl / python / bots rather than a VPN client.",
       "fieldConfig": {
         "defaults": {
           "unit": "percent",
-          "decimals": 1,
           "color": {
             "mode": "thresholds"
           },
@@ -264,7 +274,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "text",
                 "value": null
               },
               {
@@ -277,7 +287,9 @@
               }
             ]
           },
-          "mappings": []
+          "mappings": [],
+          "noValue": "0",
+          "decimals": 1
         },
         "overrides": []
       },
@@ -290,17 +302,18 @@
           "values": false
         },
         "orientation": "auto",
-        "textMode": "auto",
-        "colorMode": "background",
+        "textMode": "value",
+        "colorMode": "value",
         "graphMode": "none",
-        "justifyMode": "auto"
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
       }
     },
     {
       "id": 5,
       "type": "stat",
-      "title": "Requests from hosting IPs",
-      "description": "",
+      "title": "From hosting IPs",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "${ds}"
@@ -309,7 +322,7 @@
         "x": 16,
         "y": 0,
         "w": 4,
-        "h": 4
+        "h": 3
       },
       "targets": [
         {
@@ -327,7 +340,6 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "decimals": null,
           "color": {
             "mode": "thresholds"
           },
@@ -335,20 +347,17 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "text",
                 "value": null
               },
               {
-                "color": "yellow",
+                "color": "orange",
                 "value": 1
-              },
-              {
-                "color": "red",
-                "value": 100
               }
             ]
           },
-          "mappings": []
+          "mappings": [],
+          "noValue": "0"
         },
         "overrides": []
       },
@@ -361,17 +370,18 @@
           "values": false
         },
         "orientation": "auto",
-        "textMode": "auto",
-        "colorMode": "background",
+        "textMode": "value",
+        "colorMode": "value",
         "graphMode": "none",
-        "justifyMode": "auto"
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
       }
     },
     {
       "id": 6,
       "type": "stat",
       "title": "Busiest account",
-      "description": "Request count of the single most active account.",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "${ds}"
@@ -380,7 +390,7 @@
         "x": 20,
         "y": 0,
         "w": 4,
-        "h": 4
+        "h": 3
       },
       "targets": [
         {
@@ -395,10 +405,10 @@
           "rawSql": "SELECT max(c) AS requests\nFROM\n(\n    SELECT user_id, count() AS c\n    FROM remnawave.sub_requests\n    WHERE $__timeFilter(ts)\n    GROUP BY user_id\n)"
         }
       ],
+      "description": "Request count of the single most active account.",
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "decimals": null,
           "color": {
             "mode": "thresholds"
           },
@@ -406,20 +416,13 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "text",
                 "value": null
-              },
-              {
-                "color": "yellow",
-                "value": 200
-              },
-              {
-                "color": "red",
-                "value": 1000
               }
             ]
           },
-          "mappings": []
+          "mappings": [],
+          "noValue": "0"
         },
         "overrides": []
       },
@@ -432,26 +435,27 @@
           "values": false
         },
         "orientation": "auto",
-        "textMode": "auto",
-        "colorMode": "background",
+        "textMode": "value",
+        "colorMode": "none",
         "graphMode": "none",
-        "justifyMode": "auto"
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
       }
     },
     {
       "id": 10,
       "type": "timeseries",
       "title": "Requests by client type",
-      "description": "",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "${ds}"
       },
       "gridPos": {
         "x": 0,
-        "y": 4,
+        "y": 3,
         "w": 12,
-        "h": 9
+        "h": 8
       },
       "targets": [
         {
@@ -473,21 +477,29 @@
             "drawStyle": "line",
             "lineInterpolation": "smooth",
             "lineWidth": 1,
-            "fillOpacity": 10,
+            "fillOpacity": 22,
+            "gradientMode": "opacity",
             "showPoints": "never",
             "spanNulls": true,
-            "gradientMode": "opacity",
+            "axisPlacement": "auto",
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisSoftMin": 0,
+            "scaleDistribution": {
+              "type": "linear"
+            },
             "stacking": {
               "mode": "normal",
               "group": "A"
             },
-            "axisPlacement": "auto",
-            "scaleDistribution": {
-              "type": "linear"
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
             }
           },
           "color": {
-            "mode": "palette-classic"
+            "mode": "palette-classic-by-name"
           },
           "thresholds": {
             "mode": "absolute",
@@ -498,18 +510,93 @@
               }
             ]
           },
-          "mappings": []
+          "mappings": [],
+          "decimals": 0
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*\\bclient\\b.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*\\bbrowser\\b.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*\\bscript\\b.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*\\bbot\\b.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*\\bunknown\\b.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
-          "displayMode": "table",
+          "displayMode": "list",
           "placement": "bottom",
           "showLegend": true,
-          "calcs": [
-            "sum"
-          ]
+          "calcs": []
         },
         "tooltip": {
           "mode": "multi",
@@ -521,16 +608,15 @@
       "id": 11,
       "type": "timeseries",
       "title": "Busiest 10 accounts",
-      "description": "",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "${ds}"
       },
       "gridPos": {
         "x": 12,
-        "y": 4,
+        "y": 3,
         "w": 12,
-        "h": 9
+        "h": 8
       },
       "targets": [
         {
@@ -552,21 +638,29 @@
             "drawStyle": "line",
             "lineInterpolation": "smooth",
             "lineWidth": 1,
-            "fillOpacity": 0,
+            "fillOpacity": 12,
+            "gradientMode": "opacity",
             "showPoints": "never",
             "spanNulls": true,
-            "gradientMode": "opacity",
+            "axisPlacement": "auto",
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisSoftMin": 0,
+            "scaleDistribution": {
+              "type": "linear"
+            },
             "stacking": {
               "mode": "none",
               "group": "A"
             },
-            "axisPlacement": "auto",
-            "scaleDistribution": {
-              "type": "linear"
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
             }
           },
           "color": {
-            "mode": "palette-classic"
+            "mode": "palette-classic-by-name"
           },
           "thresholds": {
             "mode": "absolute",
@@ -577,19 +671,17 @@
               }
             ]
           },
-          "mappings": []
+          "mappings": [],
+          "decimals": 0
         },
         "overrides": []
       },
       "options": {
         "legend": {
-          "displayMode": "table",
+          "displayMode": "list",
           "placement": "bottom",
           "showLegend": true,
-          "calcs": [
-            "sum",
-            "max"
-          ]
+          "calcs": []
         },
         "tooltip": {
           "mode": "multi",
@@ -598,167 +690,16 @@
       }
     },
     {
-      "id": 12,
-      "type": "piechart",
-      "title": "Response types",
-      "description": "Which subscription response rule fired. Needs Remnawave 3.1.0 or newer.",
-      "datasource": {
-        "type": "grafana-clickhouse-datasource",
-        "uid": "${ds}"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 13,
-        "w": 8,
-        "h": 10
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "grafana-clickhouse-datasource",
-            "uid": "${ds}"
-          },
-          "editorType": "sql",
-          "format": 1,
-          "pluginVersion": "4.5.1",
-          "rawSql": "SELECT srr_response_type, count() AS requests\nFROM remnawave.sub_requests\nWHERE $__timeFilter(ts) AND srr_response_type != ''\nGROUP BY srr_response_type\nORDER BY requests DESC"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            }
-          },
-          "mappings": []
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "pieType": "donut",
-        "displayLabels": [
-          "percent"
-        ],
-        "legend": {
-          "displayMode": "table",
-          "placement": "right",
-          "showLegend": true,
-          "values": [
-            "value"
-          ]
-        },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none"
-        }
-      }
-    },
-    {
-      "id": 13,
-      "type": "table",
-      "title": "Refused fetches by rule",
-      "description": "Requests a response rule answered with BLOCK, 404, 451 or a dropped socket.",
-      "datasource": {
-        "type": "grafana-clickhouse-datasource",
-        "uid": "${ds}"
-      },
-      "gridPos": {
-        "x": 8,
-        "y": 13,
-        "w": 16,
-        "h": 10
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "grafana-clickhouse-datasource",
-            "uid": "${ds}"
-          },
-          "editorType": "sql",
-          "format": 1,
-          "pluginVersion": "4.5.1",
-          "rawSql": "SELECT\n    if(srr_rule_name = '', '(unnamed)', srr_rule_name) AS rule,\n    srr_response_type,\n    count() AS requests,\n    uniqExact(user_id) AS accounts,\n    uniqExact(ua_family) AS clients,\n    max(ts) AS last_seen\nFROM remnawave.v_sub_requests\nWHERE $__timeFilter(ts) AND is_blocked\nGROUP BY rule, srr_response_type\nORDER BY requests DESC\nLIMIT 100"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "custom": {
-            "align": "auto",
-            "cellOptions": {
-              "type": "auto"
-            },
-            "filterable": true,
-            "inspect": false
-          },
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          },
-          "mappings": []
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "last_seen"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "dateTimeAsIso"
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "showHeader": true,
-        "footer": {
-          "show": false,
-          "reducer": [
-            "sum"
-          ],
-          "fields": ""
-        },
-        "cellHeight": "sm",
-        "sortBy": []
-      }
-    },
-    {
       "id": 20,
       "type": "table",
       "title": "Subscription-fetch offenders",
-      "description": "A real client refreshes a handful of times an hour, from one or two networks, with one User-Agent.",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "${ds}"
       },
       "gridPos": {
         "x": 0,
-        "y": 23,
+        "y": 11,
         "w": 24,
         "h": 12
       },
@@ -775,6 +716,7 @@
           "rawSql": "SELECT\n    username,\n    status,\n    count() AS requests,\n    uniqExact(ip) AS ips,\n    uniqExact(ip_prefix) AS networks,\n    uniqExact(country) AS countries,\n    uniqExact(user_agent) AS user_agents,\n    countIf(ua_kind IN ('script', 'bot')) AS scripted,\n    countIf(is_hosting = 1) AS from_hosting,\n    countIf(is_blocked) AS refused,\n    max(ts) AS last_seen\nFROM remnawave.v_sub_requests\nWHERE $__timeFilter(ts)\nGROUP BY username, status\nORDER BY requests DESC\nLIMIT 200"
         }
       ],
+      "description": "A real client refreshes a handful of times an hour, from one or two networks, with one User-Agent.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -783,7 +725,8 @@
               "type": "auto"
             },
             "filterable": true,
-            "inspect": false
+            "inspect": false,
+            "minWidth": 70
           },
           "color": {
             "mode": "thresholds"
@@ -803,9 +746,81 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "username"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Account"
+              },
+              {
+                "id": "custom.width",
+                "value": 170
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "status"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Status"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "ACTIVE": {
+                        "text": "● active",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "LIMITED": {
+                        "text": "● limited",
+                        "color": "orange",
+                        "index": 1
+                      },
+                      "EXPIRED": {
+                        "text": "● expired",
+                        "color": "red",
+                        "index": 2
+                      },
+                      "DISABLED": {
+                        "text": "● disabled",
+                        "color": "text",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 110
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "requests"
             },
             "properties": [
+              {
+                "id": "displayName",
+                "value": "Requests"
+              },
               {
                 "id": "thresholds",
                 "value": {
@@ -831,6 +846,12 @@
                 }
               },
               {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
                 "id": "custom.cellOptions",
                 "value": {
                   "type": "color-text"
@@ -841,9 +862,25 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "ips"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "IPs"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "networks"
             },
             "properties": [
+              {
+                "id": "displayName",
+                "value": "Networks"
+              },
               {
                 "id": "thresholds",
                 "value": {
@@ -865,37 +902,9 @@
                 }
               },
               {
-                "id": "custom.cellOptions",
+                "id": "color",
                 "value": {
-                  "type": "color-text"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "scripted"
-            },
-            "properties": [
-              {
-                "id": "thresholds",
-                "value": {
-                  "mode": "absolute",
-                  "steps": [
-                    {
-                      "color": "text",
-                      "value": null
-                    },
-                    {
-                      "color": "orange",
-                      "value": 1
-                    },
-                    {
-                      "color": "red",
-                      "value": 50
-                    }
-                  ]
+                  "mode": "thresholds"
                 }
               },
               {
@@ -912,6 +921,10 @@
               "options": "countries"
             },
             "properties": [
+              {
+                "id": "displayName",
+                "value": "Countries"
+              },
               {
                 "id": "thresholds",
                 "value": {
@@ -933,10 +946,116 @@
                 }
               },
               {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
                 "id": "custom.cellOptions",
                 "value": {
                   "type": "color-text"
                 }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "user_agents"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "User-Agents"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "scripted"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Scripted"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 1
+                    },
+                    {
+                      "color": "red",
+                      "value": 50
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "from_hosting"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "From hosting"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "refused"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Refused"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "last_seen"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Last seen"
+              },
+              {
+                "id": "unit",
+                "value": "dateTimeFromNow"
+              },
+              {
+                "id": "custom.width",
+                "value": 140
               }
             ]
           }
@@ -944,34 +1063,297 @@
       },
       "options": {
         "showHeader": true,
+        "cellHeight": "sm",
         "footer": {
           "show": false,
           "reducer": [
             "sum"
           ],
+          "countRows": false,
           "fields": ""
-        },
-        "cellHeight": "sm",
-        "sortBy": [
-          {
-            "displayName": "requests",
-            "desc": true
-          }
-        ]
+        }
       }
     },
     {
-      "id": 30,
-      "type": "piechart",
-      "title": "Clients",
-      "description": "",
+      "id": 100,
+      "type": "row",
+      "title": "Response rules",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 12,
+      "type": "bargauge",
+      "title": "Response types",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "${ds}"
       },
       "gridPos": {
         "x": 0,
-        "y": 35,
+        "y": 24,
+        "w": 8,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "pluginVersion": "4.5.1",
+          "rawSql": "SELECT srr_response_type, count() AS requests\nFROM remnawave.sub_requests\nWHERE $__timeFilter(ts) AND srr_response_type != ''\nGROUP BY srr_response_type\nORDER BY requests DESC"
+        }
+      ],
+      "description": "Which subscription response rule fired. Needs Remnawave 3.1.0 or newer.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3b82f6"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": true
+        },
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "valueMode": "text",
+        "namePlacement": "left",
+        "showUnfilled": true,
+        "sizing": "manual",
+        "minVizHeight": 14,
+        "maxVizHeight": 18,
+        "minVizWidth": 8
+      }
+    },
+    {
+      "id": 13,
+      "type": "table",
+      "title": "Refused fetches by rule",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 24,
+        "w": 16,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${ds}"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "pluginVersion": "4.5.1",
+          "rawSql": "SELECT\n    if(srr_rule_name = '', '(unnamed)', srr_rule_name) AS rule,\n    srr_response_type,\n    count() AS requests,\n    uniqExact(user_id) AS accounts,\n    uniqExact(ua_family) AS clients,\n    max(ts) AS last_seen\nFROM remnawave.v_sub_requests\nWHERE $__timeFilter(ts) AND is_blocked\nGROUP BY rule, srr_response_type\nORDER BY requests DESC\nLIMIT 100"
+        }
+      ],
+      "description": "Requests a response rule answered with BLOCK, 404, 451 or a dropped socket.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false,
+            "minWidth": 70
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rule"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Rule"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "srr_response_type"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Response"
+              },
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "requests"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Requests"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "continuous-GrYlRd"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 170
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "accounts"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Accounts"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "clients"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Clients"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "last_seen"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Last seen"
+              },
+              {
+                "id": "unit",
+                "value": "dateTimeFromNow"
+              },
+              {
+                "id": "custom.width",
+                "value": 140
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      }
+    },
+    {
+      "id": 101,
+      "type": "row",
+      "title": "Clients and networks",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 30,
+      "type": "bargauge",
+      "title": "Clients",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 34,
         "w": 8,
         "h": 10
       },
@@ -990,15 +1372,20 @@
       ],
       "fieldConfig": {
         "defaults": {
+          "unit": "short",
+          "min": 0,
           "color": {
-            "mode": "palette-classic"
+            "mode": "fixed",
+            "fixedColor": "#3b82f6"
           },
-          "custom": {
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            }
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
           },
           "mappings": []
         },
@@ -1010,38 +1397,30 @@
             "lastNotNull"
           ],
           "fields": "",
-          "values": false
+          "values": true
         },
-        "pieType": "donut",
-        "displayLabels": [
-          "percent"
-        ],
-        "legend": {
-          "displayMode": "table",
-          "placement": "right",
-          "showLegend": true,
-          "values": [
-            "value"
-          ]
-        },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none"
-        }
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "valueMode": "text",
+        "namePlacement": "left",
+        "showUnfilled": true,
+        "sizing": "manual",
+        "minVizHeight": 14,
+        "maxVizHeight": 18,
+        "minVizWidth": 8
       }
     },
     {
       "id": 31,
-      "type": "barchart",
-      "title": "Top countries",
-      "description": "",
+      "type": "bargauge",
+      "title": "Countries",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "${ds}"
       },
       "gridPos": {
         "x": 8,
-        "y": 35,
+        "y": 34,
         "w": 8,
         "h": 10
       },
@@ -1061,14 +1440,10 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
+          "min": 0,
           "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "lineWidth": 1,
-            "fillOpacity": 80,
-            "gradientMode": "hue",
-            "axisPlacement": "auto"
+            "mode": "fixed",
+            "fixedColor": "#3b82f6"
           },
           "thresholds": {
             "mode": "absolute",
@@ -1084,34 +1459,35 @@
         "overrides": []
       },
       "options": {
-        "orientation": "horizontal",
-        "xTickLabelRotation": 0,
-        "showValue": "auto",
-        "stacking": "none",
-        "legend": {
-          "displayMode": "hidden",
-          "placement": "bottom",
-          "showLegend": false,
-          "calcs": []
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": true
         },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none"
-        }
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "valueMode": "text",
+        "namePlacement": "left",
+        "showUnfilled": true,
+        "sizing": "manual",
+        "minVizHeight": 14,
+        "maxVizHeight": 18,
+        "minVizWidth": 8
       }
     },
     {
       "id": 32,
       "type": "table",
-      "title": "Top networks",
-      "description": "",
+      "title": "Networks",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "${ds}"
       },
       "gridPos": {
         "x": 16,
-        "y": 35,
+        "y": 34,
         "w": 8,
         "h": 10
       },
@@ -1135,8 +1511,9 @@
             "cellOptions": {
               "type": "auto"
             },
-            "filterable": true,
-            "inspect": false
+            "filterable": false,
+            "inspect": false,
+            "minWidth": 70
           },
           "color": {
             "mode": "thresholds"
@@ -1156,30 +1533,98 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "asn"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "ASN"
+              },
+              {
+                "id": "custom.width",
+                "value": 80
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "as_org"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Network"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "hosting"
             },
             "properties": [
               {
-                "id": "thresholds",
-                "value": {
-                  "mode": "absolute",
-                  "steps": [
-                    {
-                      "color": "text",
-                      "value": null
-                    },
-                    {
-                      "color": "red",
-                      "value": 1
+                "id": "displayName",
+                "value": "Type"
+              },
+              {
+                "id": "custom.width",
+                "value": 90
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "—",
+                        "color": "text",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "hosting",
+                        "color": "orange",
+                        "index": 1
+                      }
                     }
-                  ]
-                }
+                  }
+                ]
               },
               {
                 "id": "custom.cellOptions",
                 "value": {
                   "type": "color-text"
                 }
+              },
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "requests"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Requests"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "accounts"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Accounts"
               }
             ]
           }
@@ -1187,83 +1632,328 @@
       },
       "options": {
         "showHeader": true,
+        "cellHeight": "sm",
         "footer": {
           "show": false,
           "reducer": [
             "sum"
           ],
+          "countRows": false,
           "fields": ""
-        },
-        "cellHeight": "sm",
-        "sortBy": []
+        }
       }
     },
     {
-      "id": 40,
-      "type": "table",
+      "id": 102,
+      "type": "row",
       "title": "Recent requests",
-      "description": "",
-      "datasource": {
-        "type": "grafana-clickhouse-datasource",
-        "uid": "${ds}"
-      },
+      "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 45,
+        "y": 44,
         "w": 24,
-        "h": 11
+        "h": 1
       },
-      "targets": [
+      "panels": [
         {
-          "refId": "A",
+          "id": 40,
+          "type": "table",
+          "title": "Recent requests",
           "datasource": {
             "type": "grafana-clickhouse-datasource",
             "uid": "${ds}"
           },
-          "editorType": "sql",
-          "format": 1,
-          "pluginVersion": "4.5.1",
-          "rawSql": "SELECT\n    ts,\n    username,\n    ip,\n    country,\n    city,\n    as_org,\n    ua_family,\n    ua_kind,\n    srr_response_type,\n    srr_rule_name,\n    user_agent\nFROM remnawave.v_sub_requests\nWHERE $__timeFilter(ts)\nORDER BY ts DESC\nLIMIT 500"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "custom": {
-            "align": "auto",
-            "cellOptions": {
-              "type": "auto"
+          "gridPos": {
+            "x": 0,
+            "y": 45,
+            "w": 24,
+            "h": 12
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-clickhouse-datasource",
+                "uid": "${ds}"
+              },
+              "editorType": "sql",
+              "format": 1,
+              "pluginVersion": "4.5.1",
+              "rawSql": "SELECT\n    ts,\n    username,\n    ip,\n    country,\n    city,\n    as_org,\n    ua_family,\n    ua_kind,\n    srr_response_type,\n    srr_rule_name,\n    user_agent\nFROM remnawave.v_sub_requests\nWHERE $__timeFilter(ts)\nORDER BY ts DESC\nLIMIT 500"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "align": "auto",
+                "cellOptions": {
+                  "type": "auto"
+                },
+                "filterable": true,
+                "inspect": false,
+                "minWidth": 70
+              },
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  }
+                ]
+              },
+              "mappings": []
             },
-            "filterable": true,
-            "inspect": false
-          },
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
+            "overrides": [
               {
-                "color": "text",
-                "value": null
+                "matcher": {
+                  "id": "byName",
+                  "options": "ts"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Time"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "dateTimeAsLocal"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 170
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "username"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Account"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 170
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "ip"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Address"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 150
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "country"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Country"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 80
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "city"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "City"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 120
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "as_org"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Network"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "ua_family"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Client"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 120
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "ua_kind"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Kind"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 90
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "client": {
+                            "color": "green",
+                            "index": 0
+                          },
+                          "browser": {
+                            "color": "blue",
+                            "index": 1
+                          },
+                          "script": {
+                            "color": "orange",
+                            "index": 2
+                          },
+                          "bot": {
+                            "color": "red",
+                            "index": 3
+                          },
+                          "unknown": {
+                            "color": "text",
+                            "index": 4
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text"
+                    }
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 90
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "srr_response_type"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Response"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 130
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "srr_rule_name"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Rule"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 130
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "user_agent"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "User-Agent"
+                  }
+                ]
               }
             ]
           },
-          "mappings": []
-        },
-        "overrides": []
-      },
-      "options": {
-        "showHeader": true,
-        "footer": {
-          "show": false,
-          "reducer": [
-            "sum"
-          ],
-          "fields": ""
-        },
-        "cellHeight": "sm",
-        "sortBy": []
-      }
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm",
+            "footer": {
+              "show": false,
+              "reducer": [
+                "sum"
+              ],
+              "countRows": false,
+              "fields": ""
+            }
+          }
+        }
+      ]
     }
-  ]
+  ],
+  "links": [
+    {
+      "title": "Remnawave",
+      "type": "dashboards",
+      "tags": [
+        "remnanode-exporter"
+      ],
+      "asDropdown": false,
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false,
+      "icon": "external link",
+      "tooltip": "",
+      "url": ""
+    }
+  ],
+  "fiscalYearStartMonth": 0,
+  "liveNow": false
 }
