@@ -8,7 +8,7 @@
   ],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 2,
+  "version": 5,
   "editable": true,
   "graphTooltip": 1,
   "refresh": "5m",
@@ -521,10 +521,6 @@
               {
                 "id": "displayName",
                 "value": "Account"
-              },
-              {
-                "id": "custom.width",
-                "value": 170
               }
             ]
           },
@@ -608,7 +604,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 160
+                "value": 110
               }
             ]
           },
@@ -628,7 +624,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 190
+                "value": 200
               },
               {
                 "id": "thresholds",
@@ -678,7 +674,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 190
+                "value": 200
               }
             ]
           },
@@ -699,6 +695,10 @@
               {
                 "id": "decimals",
                 "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 95
               }
             ]
           },
@@ -711,6 +711,10 @@
               {
                 "id": "displayName",
                 "value": "Networks"
+              },
+              {
+                "id": "custom.width",
+                "value": 95
               },
               {
                 "id": "thresholds",
@@ -761,6 +765,10 @@
                 "value": "Countries"
               },
               {
+                "id": "custom.width",
+                "value": 95
+              },
+              {
                 "id": "thresholds",
                 "value": {
                   "mode": "absolute",
@@ -801,6 +809,10 @@
             },
             "properties": [
               {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
                 "id": "displayName",
                 "value": "ASNs"
               }
@@ -814,7 +826,11 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Hosting IPs"
+                "value": "Hosting"
+              },
+              {
+                "id": "custom.width",
+                "value": 85
               },
               {
                 "id": "thresholds",
@@ -859,6 +875,10 @@
               {
                 "id": "displayName",
                 "value": "Torrents"
+              },
+              {
+                "id": "custom.width",
+                "value": 85
               },
               {
                 "id": "thresholds",
@@ -930,7 +950,11 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Sub fetches"
+                "value": "Fetches"
+              },
+              {
+                "id": "custom.width",
+                "value": 85
               }
             ]
           },
@@ -940,6 +964,10 @@
               "options": "sub_uas"
             },
             "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
               {
                 "id": "displayName",
                 "value": "User-Agents"
@@ -955,6 +983,10 @@
               {
                 "id": "displayName",
                 "value": "Refused"
+              },
+              {
+                "id": "custom.width",
+                "value": 85
               }
             ]
           },
@@ -967,6 +999,10 @@
               {
                 "id": "displayName",
                 "value": "Devices"
+              },
+              {
+                "id": "custom.width",
+                "value": 85
               }
             ]
           },
@@ -978,7 +1014,11 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Device limit"
+                "value": "Limit"
+              },
+              {
+                "id": "custom.width",
+                "value": 70
               }
             ]
           }
@@ -1044,6 +1084,7 @@
         }
       ],
       "description": "How many separate /24 (or /48) networks each account was connected from.",
+      "interval": "30m",
       "fieldConfig": {
         "defaults": {
           "unit": "short",
@@ -1072,8 +1113,9 @@
               "viz": false
             }
           },
+          "displayName": "${__field.labels.__values}",
           "color": {
-            "mode": "palette-classic-by-name"
+            "mode": "palette-classic"
           },
           "thresholds": {
             "mode": "absolute",
@@ -1183,6 +1225,10 @@
                 "value": "Accounts"
               },
               {
+                "id": "custom.width",
+                "value": 85
+              },
+              {
                 "id": "thresholds",
                 "value": {
                   "mode": "absolute",
@@ -1239,12 +1285,12 @@
             },
             "properties": [
               {
-                "id": "displayName",
-                "value": "Country"
+                "id": "custom.hidden",
+                "value": true
               },
               {
-                "id": "custom.width",
-                "value": 80
+                "id": "displayName",
+                "value": "Country"
               }
             ]
           },
@@ -1257,6 +1303,10 @@
               {
                 "id": "displayName",
                 "value": "Network"
+              },
+              {
+                "id": "custom.width",
+                "value": 150
               }
             ]
           },
@@ -1269,6 +1319,10 @@
               {
                 "id": "displayName",
                 "value": "Type"
+              },
+              {
+                "id": "custom.width",
+                "value": 80
               },
               {
                 "id": "mappings",
@@ -1298,7 +1352,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 110
+                "value": 80
               }
             ]
           },
@@ -1313,12 +1367,16 @@
                 "value": "Last seen"
               },
               {
+                "id": "custom.width",
+                "value": 125
+              },
+              {
                 "id": "unit",
                 "value": "dateTimeFromNow"
               },
               {
                 "id": "custom.width",
-                "value": 140
+                "value": 125
               }
             ]
           }
@@ -1413,10 +1471,6 @@
               {
                 "id": "displayName",
                 "value": "Account"
-              },
-              {
-                "id": "custom.width",
-                "value": 170
               }
             ]
           },
@@ -1432,7 +1486,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 130
+                "value": 95
               }
             ]
           },
@@ -1448,7 +1502,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 150
+                "value": 125
               }
             ]
           },
@@ -1475,12 +1529,12 @@
             },
             "properties": [
               {
-                "id": "displayName",
-                "value": "City"
+                "id": "custom.hidden",
+                "value": true
               },
               {
-                "id": "custom.width",
-                "value": 120
+                "id": "displayName",
+                "value": "City"
               }
             ]
           },
@@ -1496,7 +1550,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 80
+                "value": 75
               }
             ]
           },
@@ -1523,12 +1577,16 @@
                 "value": "Last seen"
               },
               {
+                "id": "custom.width",
+                "value": 125
+              },
+              {
                 "id": "unit",
                 "value": "dateTimeFromNow"
               },
               {
                 "id": "custom.width",
-                "value": 140
+                "value": 125
               }
             ]
           },
@@ -1540,11 +1598,11 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Snapshots"
+                "value": "Seen"
               },
               {
                 "id": "custom.width",
-                "value": 100
+                "value": 65
               }
             ]
           }
@@ -1707,10 +1765,6 @@
               {
                 "id": "displayName",
                 "value": "Account"
-              },
-              {
-                "id": "custom.width",
-                "value": 170
               }
             ]
           },
@@ -1725,9 +1779,14 @@
                 "value": "Reports"
               },
               {
+                "id": "custom.width",
+                "value": 140
+              },
+              {
                 "id": "color",
                 "value": {
-                  "mode": "continuous-GrYlRd"
+                  "mode": "fixed",
+                  "fixedColor": "#3b82f6"
                 }
               },
               {
@@ -1744,7 +1803,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 170
+                "value": 140
               }
             ]
           },
@@ -1757,6 +1816,10 @@
               {
                 "id": "displayName",
                 "value": "Nodes"
+              },
+              {
+                "id": "custom.width",
+                "value": 65
               }
             ]
           },
@@ -1766,6 +1829,10 @@
               "options": "ips"
             },
             "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
               {
                 "id": "displayName",
                 "value": "IPs"
@@ -1784,7 +1851,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 120
+                "value": 115
               },
               {
                 "id": "unit",
@@ -1792,7 +1859,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 120
+                "value": 115
               }
             ]
           }
@@ -1883,11 +1950,11 @@
               },
               {
                 "id": "unit",
-                "value": "dateTimeAsLocal"
+                "value": "time:DD MMM HH:mm"
               },
               {
                 "id": "custom.width",
-                "value": 170
+                "value": 115
               }
             ]
           },
@@ -1900,10 +1967,6 @@
               {
                 "id": "displayName",
                 "value": "Account"
-              },
-              {
-                "id": "custom.width",
-                "value": 170
               }
             ]
           },
@@ -1919,7 +1982,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 130
+                "value": 85
               }
             ]
           },
@@ -1935,7 +1998,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 150
+                "value": 120
               }
             ]
           },
@@ -1946,12 +2009,12 @@
             },
             "properties": [
               {
-                "id": "displayName",
-                "value": "Country"
+                "id": "custom.hidden",
+                "value": true
               },
               {
-                "id": "custom.width",
-                "value": 80
+                "id": "displayName",
+                "value": "Country"
               }
             ]
           },
@@ -1976,6 +2039,10 @@
               {
                 "id": "displayName",
                 "value": "Destination"
+              },
+              {
+                "id": "custom.width",
+                "value": 165
               }
             ]
           },
@@ -1986,12 +2053,12 @@
             },
             "properties": [
               {
-                "id": "displayName",
-                "value": "Proto"
+                "id": "custom.hidden",
+                "value": true
               },
               {
-                "id": "custom.width",
-                "value": 70
+                "id": "displayName",
+                "value": "Proto"
               }
             ]
           },
@@ -2002,12 +2069,12 @@
             },
             "properties": [
               {
-                "id": "displayName",
-                "value": "Inbound"
+                "id": "custom.hidden",
+                "value": true
               },
               {
-                "id": "custom.width",
-                "value": 120
+                "id": "displayName",
+                "value": "Inbound"
               }
             ]
           },
@@ -2020,6 +2087,10 @@
               {
                 "id": "displayName",
                 "value": "Action"
+              },
+              {
+                "id": "custom.width",
+                "value": 100
               },
               {
                 "id": "mappings",
@@ -2049,7 +2120,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 110
+                "value": 100
               }
             ]
           },
@@ -2060,16 +2131,16 @@
             },
             "properties": [
               {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
                 "id": "displayName",
                 "value": "Blocked for"
               },
               {
                 "id": "unit",
                 "value": "s"
-              },
-              {
-                "id": "custom.width",
-                "value": 100
               }
             ]
           }
@@ -2163,10 +2234,6 @@
                   {
                     "id": "displayName",
                     "value": "Account"
-                  },
-                  {
-                    "id": "custom.width",
-                    "value": 170
                   }
                 ]
               },

@@ -8,7 +8,7 @@
   ],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 2,
+  "version": 5,
   "editable": true,
   "graphTooltip": 1,
   "refresh": "1m",
@@ -411,7 +411,7 @@
     {
       "id": 6,
       "type": "stat",
-      "title": "Traffic per account, p95",
+      "title": "p95 per account",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "${ds}"
@@ -530,8 +530,9 @@
               "viz": false
             }
           },
+          "displayName": "${__field.labels.__values}",
           "color": {
-            "mode": "palette-classic-by-name"
+            "mode": "palette-classic"
           },
           "thresholds": {
             "mode": "absolute",
@@ -614,8 +615,9 @@
               "viz": false
             }
           },
+          "displayName": "${__field.labels.__values}",
           "color": {
-            "mode": "palette-classic-by-name"
+            "mode": "palette-classic"
           },
           "thresholds": {
             "mode": "absolute",
@@ -706,10 +708,6 @@
               {
                 "id": "displayName",
                 "value": "Account"
-              },
-              {
-                "id": "custom.width",
-                "value": 170
               }
             ]
           },
@@ -798,7 +796,8 @@
               {
                 "id": "color",
                 "value": {
-                  "mode": "continuous-GrYlRd"
+                  "mode": "fixed",
+                  "fixedColor": "#3b82f6"
                 }
               },
               {
@@ -1110,10 +1109,6 @@
               {
                 "id": "displayName",
                 "value": "Account"
-              },
-              {
-                "id": "custom.width",
-                "value": 170
               }
             ]
           },
@@ -1130,6 +1125,33 @@
               {
                 "id": "unit",
                 "value": "bytes"
+              },
+              {
+                "id": "custom.width",
+                "value": 420
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#3b82f6"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 420
               }
             ]
           },

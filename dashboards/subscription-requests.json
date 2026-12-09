@@ -8,7 +8,7 @@
   ],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 2,
+  "version": 5,
   "editable": true,
   "graphTooltip": 1,
   "refresh": "1m",
@@ -470,6 +470,7 @@
           "rawSql": "SELECT\n    $__timeInterval(ts) AS time,\n    ua_kind,\n    count() AS requests\nFROM remnawave.sub_requests\nWHERE $__timeFilter(ts)\nGROUP BY time, ua_kind\nORDER BY time"
         }
       ],
+      "interval": "15m",
       "fieldConfig": {
         "defaults": {
           "unit": "short",
@@ -498,8 +499,9 @@
               "viz": false
             }
           },
+          "displayName": "${__field.labels.__values}",
           "color": {
-            "mode": "palette-classic-by-name"
+            "mode": "palette-classic"
           },
           "thresholds": {
             "mode": "absolute",
@@ -631,6 +633,7 @@
           "rawSql": "SELECT\n    $__timeInterval(s.ts) AS time,\n    if(u.username = '', concat('user-', toString(s.user_id)), u.username) AS username,\n    count() AS requests\nFROM remnawave.sub_requests AS s\nLEFT JOIN remnawave.v_users AS u ON u.user_id = s.user_id\nWHERE $__timeFilter(s.ts)\n  AND s.user_id IN\n  (\n      SELECT user_id\n      FROM remnawave.sub_requests\n      WHERE $__timeFilter(ts)\n      GROUP BY user_id\n      ORDER BY count() DESC\n      LIMIT 10\n  )\nGROUP BY time, username\nORDER BY time"
         }
       ],
+      "interval": "15m",
       "fieldConfig": {
         "defaults": {
           "unit": "short",
@@ -659,8 +662,9 @@
               "viz": false
             }
           },
+          "displayName": "${__field.labels.__values}",
           "color": {
-            "mode": "palette-classic-by-name"
+            "mode": "palette-classic"
           },
           "thresholds": {
             "mode": "absolute",
@@ -752,10 +756,6 @@
               {
                 "id": "displayName",
                 "value": "Account"
-              },
-              {
-                "id": "custom.width",
-                "value": 170
               }
             ]
           },
@@ -1250,7 +1250,8 @@
               {
                 "id": "color",
                 "value": {
-                  "mode": "continuous-GrYlRd"
+                  "mode": "fixed",
+                  "fixedColor": "#3b82f6"
                 }
               },
               {
@@ -1542,7 +1543,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 80
+                "value": 70
               }
             ]
           },
@@ -1570,7 +1571,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 90
+                "value": 75
               },
               {
                 "id": "mappings",
@@ -1600,7 +1601,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 90
+                "value": 75
               }
             ]
           },
@@ -1613,6 +1614,10 @@
               {
                 "id": "displayName",
                 "value": "Requests"
+              },
+              {
+                "id": "custom.width",
+                "value": 80
               }
             ]
           },
@@ -1625,6 +1630,10 @@
               {
                 "id": "displayName",
                 "value": "Accounts"
+              },
+              {
+                "id": "custom.width",
+                "value": 80
               }
             ]
           }
@@ -1720,11 +1729,11 @@
                   },
                   {
                     "id": "unit",
-                    "value": "dateTimeAsLocal"
+                    "value": "time:DD MMM HH:mm"
                   },
                   {
                     "id": "custom.width",
-                    "value": 170
+                    "value": 115
                   }
                 ]
               },
@@ -1737,10 +1746,6 @@
                   {
                     "id": "displayName",
                     "value": "Account"
-                  },
-                  {
-                    "id": "custom.width",
-                    "value": 170
                   }
                 ]
               },

@@ -11,6 +11,10 @@
 
 [Быстрый старт](#быстрый-старт) · [Установка](docs/install.md) · [Grafana](docs/grafana.md) · [Как это устроено](docs/how-it-works.md)
 
+<br>
+
+<img alt="Abuse Radar: таблица score, сети аккаунтов, общие адреса, дата-центры и Torrent Blocker" src="docs/screenshots/abuse-radar.png">
+
 </div>
 
 ## Что умеет
@@ -54,11 +58,22 @@ docker compose up -d
 
 ## Дашборды
 
-| | |
-| --- | --- |
-| **Node Load** | кто грузит ноды прямо сейчас: трафик по нодам, топ аккаунтов, пики за 5 минут, топ-5 на каждой ноде |
-| **Abuse Radar** | таблица `score`, сети и страны аккаунтов, общие адреса, дата-центры, Torrent Blocker |
-| **Subscription Requests** | кто и чем тянет подписку: клиенты, скрипты, правила SRR, страны и сети |
+- **Abuse Radar** (сверху) — таблица `score`, сети и страны аккаунтов, общие адреса, дата-центры, Torrent Blocker.
+- **Node Load** — кто грузит ноды прямо сейчас: трафик по нодам, топ аккаунтов, пики за 5 минут, топ-5 на каждой ноде.
+- **Subscription Requests** — кто и чем тянет подписку: клиенты, скрипты, правила SRR, страны и сети.
+
+<table>
+  <tr>
+    <td width="50%"><img alt="Node Load: трафик по нодам, топ аккаунтов и топ-талкеры" src="docs/screenshots/node-load.png"></td>
+    <td width="50%"><img alt="Subscription Requests: типы клиентов, нарушители, правила SRR" src="docs/screenshots/subscription-requests.png"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Node Load</sub></td>
+    <td align="center"><sub>Subscription Requests</sub></td>
+  </tr>
+</table>
+
+<sub>Скриншоты сняты на демо-данных.</sub>
 
 Живут рядом с [дашбордом 25064](https://grafana.com/grafana/dashboards/25064-remnawave-monitoring-dashboard/)
 без конфликтов: там метрики железа, здесь — поведение аккаунтов.
