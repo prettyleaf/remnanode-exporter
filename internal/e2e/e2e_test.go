@@ -316,13 +316,8 @@ func TestDashboardQueries(t *testing.T) {
 			t.Fatal(err)
 		}
 		var dash struct {
-			Title  string `json:"title"`
-			Panels []struct {
-				Title   string `json:"title"`
-				Targets []struct {
-					RawSQL string `json:"rawSql"`
-				} `json:"targets"`
-			} `json:"panels"`
+			Title      string      `json:"title"`
+			Panels     []dashPanel `json:"panels"`
 			Templating struct {
 				List []struct {
 					Name     string `json:"name"`
@@ -358,7 +353,7 @@ func TestDashboardQueries(t *testing.T) {
 			total++
 			runQuery(ctx, t, w, dash.Title+" / $"+v.Name, q.RawSQL, nodeValues)
 		}
-		for _, p := range dash.Panels {
+		for _, p := range flattenPanels(dash.Panels) {
 			for _, tg := range p.Targets {
 				if tg.RawSQL == "" {
 					continue
@@ -369,6 +364,25 @@ func TestDashboardQueries(t *testing.T) {
 		}
 	}
 	t.Logf("executed %d dashboard queries", total)
+}
+
+// dashPanel is the part of a Grafana panel the query test needs. A collapsed
+// row keeps its panels nested inside itself rather than at the top level.
+type dashPanel struct {
+	Title   string `json:"title"`
+	Targets []struct {
+		RawSQL string `json:"rawSql"`
+	} `json:"targets"`
+	Panels []dashPanel `json:"panels"`
+}
+
+func flattenPanels(ps []dashPanel) []dashPanel {
+	var out []dashPanel
+	for _, p := range ps {
+		out = append(out, p)
+		out = append(out, flattenPanels(p.Panels)...)
+	}
+	return out
 }
 
 func runQuery(ctx context.Context, t *testing.T, w *sink.Writer, name, rawSQL string, nodeValues []string) {

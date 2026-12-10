@@ -4,7 +4,7 @@
 // Delivery is at-least-once: entries are acknowledged only after the batch they
 // belong to has been committed to ClickHouse. A crash between the insert and
 // the XACK re-delivers those entries, so the ClickHouse tables tolerate
-// duplicates (see the deduplicating views in deploy/clickhouse).
+// duplicates (see the deduplicating views in internal/schema/sql).
 package consumer
 
 import (

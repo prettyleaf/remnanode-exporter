@@ -3,11 +3,12 @@
   "title": "Remnawave — Node Load",
   "description": "Who is actually pushing bytes through the nodes. Built from the ioraw:export:user_usage stream, rolled up into 5-minute buckets.",
   "tags": [
-    "remnawave"
+    "remnawave",
+    "remnanode-exporter"
   ],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 5,
   "editable": true,
   "graphTooltip": 1,
   "refresh": "1m",
@@ -15,7 +16,14 @@
     "from": "now-6h",
     "to": "now"
   },
-  "timepicker": {},
+  "timepicker": {
+    "refresh_intervals": [
+      "1m",
+      "5m",
+      "15m",
+      "1h"
+    ]
+  },
   "templating": {
     "list": [
       {
@@ -70,8 +78,7 @@
     {
       "id": 1,
       "type": "stat",
-      "title": "Traffic in window",
-      "description": "",
+      "title": "Traffic",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "${ds}"
@@ -80,7 +87,7 @@
         "x": 0,
         "y": 0,
         "w": 4,
-        "h": 4
+        "h": 3
       },
       "targets": [
         {
@@ -98,7 +105,6 @@
       "fieldConfig": {
         "defaults": {
           "unit": "bytes",
-          "decimals": 2,
           "color": {
             "mode": "thresholds"
           },
@@ -111,7 +117,9 @@
               }
             ]
           },
-          "mappings": []
+          "mappings": [],
+          "noValue": "0",
+          "decimals": 2
         },
         "overrides": []
       },
@@ -124,17 +132,18 @@
           "values": false
         },
         "orientation": "auto",
-        "textMode": "auto",
-        "colorMode": "text",
+        "textMode": "value",
+        "colorMode": "none",
         "graphMode": "none",
-        "justifyMode": "auto"
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
       }
     },
     {
       "id": 2,
       "type": "stat",
-      "title": "Active users",
-      "description": "",
+      "title": "Active accounts",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "${ds}"
@@ -143,7 +152,7 @@
         "x": 4,
         "y": 0,
         "w": 4,
-        "h": 4
+        "h": 3
       },
       "targets": [
         {
@@ -161,7 +170,6 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "decimals": null,
           "color": {
             "mode": "thresholds"
           },
@@ -174,7 +182,8 @@
               }
             ]
           },
-          "mappings": []
+          "mappings": [],
+          "noValue": "0"
         },
         "overrides": []
       },
@@ -187,17 +196,18 @@
           "values": false
         },
         "orientation": "auto",
-        "textMode": "auto",
-        "colorMode": "text",
+        "textMode": "value",
+        "colorMode": "none",
         "graphMode": "none",
-        "justifyMode": "auto"
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
       }
     },
     {
       "id": 3,
       "type": "stat",
       "title": "Peak node throughput",
-      "description": "",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "${ds}"
@@ -206,7 +216,7 @@
         "x": 8,
         "y": 0,
         "w": 4,
-        "h": 4
+        "h": 3
       },
       "targets": [
         {
@@ -221,10 +231,10 @@
           "rawSql": "SELECT max(bps) AS peak_bps\nFROM\n(\n    SELECT ts5, node_name, sum(bytes) * 8 / 300 AS bps\n    FROM remnawave.v_usage\n    WHERE $__timeFilter(ts5) AND has([${node:sqlstring}], node_name)\n    GROUP BY ts5, node_name\n)"
         }
       ],
+      "description": "The busiest single node in its busiest 5-minute bucket.",
       "fieldConfig": {
         "defaults": {
           "unit": "bps",
-          "decimals": 1,
           "color": {
             "mode": "thresholds"
           },
@@ -237,7 +247,9 @@
               }
             ]
           },
-          "mappings": []
+          "mappings": [],
+          "noValue": "0",
+          "decimals": 1
         },
         "overrides": []
       },
@@ -250,17 +262,18 @@
           "values": false
         },
         "orientation": "auto",
-        "textMode": "auto",
-        "colorMode": "text",
+        "textMode": "value",
+        "colorMode": "none",
         "graphMode": "none",
-        "justifyMode": "auto"
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
       }
     },
     {
       "id": 4,
       "type": "stat",
-      "title": "Heaviest user share",
-      "description": "Share of all traffic in the window taken by the single heaviest account.",
+      "title": "Heaviest account share",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "${ds}"
@@ -269,7 +282,7 @@
         "x": 12,
         "y": 0,
         "w": 4,
-        "h": 4
+        "h": 3
       },
       "targets": [
         {
@@ -284,10 +297,10 @@
           "rawSql": "SELECT round(100 * max(b) / nullIf(sum(b), 0), 1) AS pct\nFROM\n(\n    SELECT user_id, sum(bytes) AS b\n    FROM remnawave.v_usage\n    WHERE $__timeFilter(ts5) AND has([${node:sqlstring}], node_name)\n    GROUP BY user_id\n)"
         }
       ],
+      "description": "Share of all traffic in the window taken by the single heaviest account.",
       "fieldConfig": {
         "defaults": {
           "unit": "percent",
-          "decimals": 1,
           "color": {
             "mode": "thresholds"
           },
@@ -295,20 +308,22 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "text",
                 "value": null
               },
               {
                 "color": "yellow",
-                "value": 15
+                "value": 20
               },
               {
                 "color": "red",
-                "value": 30
+                "value": 40
               }
             ]
           },
-          "mappings": []
+          "mappings": [],
+          "noValue": "0",
+          "decimals": 1
         },
         "overrides": []
       },
@@ -321,17 +336,18 @@
           "values": false
         },
         "orientation": "auto",
-        "textMode": "auto",
-        "colorMode": "background",
+        "textMode": "value",
+        "colorMode": "value",
         "graphMode": "none",
-        "justifyMode": "auto"
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
       }
     },
     {
       "id": 5,
       "type": "stat",
       "title": "Nodes reporting",
-      "description": "",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "${ds}"
@@ -340,7 +356,7 @@
         "x": 16,
         "y": 0,
         "w": 4,
-        "h": 4
+        "h": 3
       },
       "targets": [
         {
@@ -358,7 +374,6 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "decimals": null,
           "color": {
             "mode": "thresholds"
           },
@@ -371,7 +386,8 @@
               }
             ]
           },
-          "mappings": []
+          "mappings": [],
+          "noValue": "0"
         },
         "overrides": []
       },
@@ -384,17 +400,18 @@
           "values": false
         },
         "orientation": "auto",
-        "textMode": "auto",
-        "colorMode": "text",
+        "textMode": "value",
+        "colorMode": "none",
         "graphMode": "none",
-        "justifyMode": "auto"
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
       }
     },
     {
       "id": 6,
       "type": "stat",
-      "title": "Traffic per user (p95)",
-      "description": "95th percentile of per-user traffic. Anything far above this line is an outlier.",
+      "title": "p95 per account",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "${ds}"
@@ -403,7 +420,7 @@
         "x": 20,
         "y": 0,
         "w": 4,
-        "h": 4
+        "h": 3
       },
       "targets": [
         {
@@ -418,10 +435,10 @@
           "rawSql": "SELECT quantileExact(0.95)(b) AS p95\nFROM\n(\n    SELECT user_id, sum(bytes) AS b\n    FROM remnawave.v_usage\n    WHERE $__timeFilter(ts5) AND has([${node:sqlstring}], node_name)\n    GROUP BY user_id\n)"
         }
       ],
+      "description": "95th percentile of per-account traffic. Anything far above this line is an outlier.",
       "fieldConfig": {
         "defaults": {
           "unit": "bytes",
-          "decimals": 2,
           "color": {
             "mode": "thresholds"
           },
@@ -434,7 +451,9 @@
               }
             ]
           },
-          "mappings": []
+          "mappings": [],
+          "noValue": "0",
+          "decimals": 2
         },
         "overrides": []
       },
@@ -447,26 +466,27 @@
           "values": false
         },
         "orientation": "auto",
-        "textMode": "auto",
-        "colorMode": "text",
+        "textMode": "value",
+        "colorMode": "none",
         "graphMode": "none",
-        "justifyMode": "auto"
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
       }
     },
     {
       "id": 10,
       "type": "timeseries",
       "title": "Throughput by node",
-      "description": "Stacked, so the total height is the whole fleet.",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "${ds}"
       },
       "gridPos": {
         "x": 0,
-        "y": 4,
+        "y": 3,
         "w": 12,
-        "h": 9
+        "h": 8
       },
       "targets": [
         {
@@ -481,6 +501,7 @@
           "rawSql": "SELECT\n    $__timeInterval(ts5) AS time,\n    node_name,\n    sum(bytes) * 8 / $__interval_s AS bps\nFROM remnawave.v_usage\nWHERE $__timeFilter(ts5) AND has([${node:sqlstring}], node_name)\nGROUP BY time, node_name\nORDER BY time"
         }
       ],
+      "description": "Stacked: the top edge is the whole fleet.",
       "fieldConfig": {
         "defaults": {
           "unit": "bps",
@@ -488,19 +509,28 @@
             "drawStyle": "line",
             "lineInterpolation": "smooth",
             "lineWidth": 1,
-            "fillOpacity": 10,
+            "fillOpacity": 22,
+            "gradientMode": "opacity",
             "showPoints": "never",
             "spanNulls": true,
-            "gradientMode": "opacity",
+            "axisPlacement": "auto",
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisSoftMin": 0,
+            "scaleDistribution": {
+              "type": "linear"
+            },
             "stacking": {
               "mode": "normal",
               "group": "A"
             },
-            "axisPlacement": "auto",
-            "scaleDistribution": {
-              "type": "linear"
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
             }
           },
+          "displayName": "${__field.labels.__values}",
           "color": {
             "mode": "palette-classic"
           },
@@ -519,13 +549,10 @@
       },
       "options": {
         "legend": {
-          "displayMode": "table",
+          "displayMode": "list",
           "placement": "bottom",
           "showLegend": true,
-          "calcs": [
-            "mean",
-            "max"
-          ]
+          "calcs": []
         },
         "tooltip": {
           "mode": "multi",
@@ -536,17 +563,16 @@
     {
       "id": 11,
       "type": "timeseries",
-      "title": "Top 10 accounts by throughput",
-      "description": "",
+      "title": "Top 10 accounts",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "${ds}"
       },
       "gridPos": {
         "x": 12,
-        "y": 4,
+        "y": 3,
         "w": 12,
-        "h": 9
+        "h": 8
       },
       "targets": [
         {
@@ -568,19 +594,28 @@
             "drawStyle": "line",
             "lineInterpolation": "smooth",
             "lineWidth": 1,
-            "fillOpacity": 10,
+            "fillOpacity": 12,
+            "gradientMode": "opacity",
             "showPoints": "never",
             "spanNulls": true,
-            "gradientMode": "opacity",
+            "axisPlacement": "auto",
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisSoftMin": 0,
+            "scaleDistribution": {
+              "type": "linear"
+            },
             "stacking": {
               "mode": "none",
               "group": "A"
             },
-            "axisPlacement": "auto",
-            "scaleDistribution": {
-              "type": "linear"
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
             }
           },
+          "displayName": "${__field.labels.__values}",
           "color": {
             "mode": "palette-classic"
           },
@@ -599,13 +634,10 @@
       },
       "options": {
         "legend": {
-          "displayMode": "table",
+          "displayMode": "list",
           "placement": "bottom",
           "showLegend": true,
-          "calcs": [
-            "mean",
-            "max"
-          ]
+          "calcs": []
         },
         "tooltip": {
           "mode": "multi",
@@ -617,16 +649,15 @@
       "id": 20,
       "type": "table",
       "title": "Top talkers",
-      "description": "peak_mbps is the busiest single 5-minute bucket, so a short burst does not hide behind an hourly average.",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "${ds}"
       },
       "gridPos": {
         "x": 0,
-        "y": 13,
-        "w": 14,
-        "h": 11
+        "y": 11,
+        "w": 16,
+        "h": 12
       },
       "targets": [
         {
@@ -641,6 +672,7 @@
           "rawSql": "SELECT\n    username,\n    any(status) AS status,\n    any(tag) AS tag,\n    sum(bytes) AS total_bytes,\n    round(max(bytes) * 8 / 300 / 1000000, 2) AS peak_mbps,\n    max(nodes) AS nodes,\n    round(100 * sum(bytes) / nullIf((\n        SELECT sum(bytes) FROM remnawave.v_usage WHERE $__timeFilter(ts5) AND has([${node:sqlstring}], node_name)\n    ), 0), 2) AS pct_of_total\nFROM\n(\n    SELECT\n        ts5,\n        username,\n        any(status) AS status,\n        any(tag) AS tag,\n        sum(bytes) AS bytes,\n        uniqExact(node_name) AS nodes\n    FROM remnawave.v_usage\n    WHERE $__timeFilter(ts5) AND has([${node:sqlstring}], node_name)\n    GROUP BY ts5, username\n)\nGROUP BY username\nORDER BY total_bytes DESC\nLIMIT 100"
         }
       ],
+      "description": "Peak is the busiest single 5-minute bucket, so a short burst does not hide behind an hourly average.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -649,7 +681,8 @@
               "type": "auto"
             },
             "filterable": true,
-            "inspect": false
+            "inspect": false,
+            "minWidth": 70
           },
           "color": {
             "mode": "thresholds"
@@ -669,19 +702,119 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "username"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Account"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "status"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Status"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "ACTIVE": {
+                        "text": "● active",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "LIMITED": {
+                        "text": "● limited",
+                        "color": "orange",
+                        "index": 1
+                      },
+                      "EXPIRED": {
+                        "text": "● expired",
+                        "color": "red",
+                        "index": 2
+                      },
+                      "DISABLED": {
+                        "text": "● disabled",
+                        "color": "text",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 110
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "tag"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              },
+              {
+                "id": "displayName",
+                "value": "Tag"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "total_bytes"
             },
             "properties": [
+              {
+                "id": "displayName",
+                "value": "Traffic"
+              },
               {
                 "id": "unit",
                 "value": "bytes"
               },
               {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#3b82f6"
+                }
+              },
+              {
                 "id": "custom.cellOptions",
                 "value": {
                   "type": "gauge",
-                  "mode": "gradient"
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
                 }
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 170
               }
             ]
           },
@@ -691,6 +824,14 @@
               "options": "peak_mbps"
             },
             "properties": [
+              {
+                "id": "displayName",
+                "value": "Peak, Mbit/s"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
               {
                 "id": "thresholds",
                 "value": {
@@ -716,6 +857,12 @@
                 }
               },
               {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
                 "id": "custom.cellOptions",
                 "value": {
                   "type": "color-text"
@@ -726,16 +873,40 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "nodes"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Nodes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "pct_of_total"
             },
             "properties": [
+              {
+                "id": "displayName",
+                "value": "Share"
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
               {
                 "id": "thresholds",
                 "value": {
                   "mode": "absolute",
                   "steps": [
                     {
-                      "color": "text",
+                      "color": "green",
                       "value": null
                     },
                     {
@@ -750,14 +921,30 @@
                 }
               },
               {
-                "id": "custom.cellOptions",
+                "id": "color",
                 "value": {
-                  "type": "color-text"
+                  "mode": "thresholds"
                 }
               },
               {
-                "id": "unit",
-                "value": "percent"
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "custom.width",
+                "value": 170
               }
             ]
           }
@@ -765,36 +952,30 @@
       },
       "options": {
         "showHeader": true,
+        "cellHeight": "sm",
         "footer": {
           "show": false,
           "reducer": [
             "sum"
           ],
+          "countRows": false,
           "fields": ""
-        },
-        "cellHeight": "sm",
-        "sortBy": [
-          {
-            "displayName": "total_bytes",
-            "desc": true
-          }
-        ]
+        }
       }
     },
     {
       "id": 21,
-      "type": "barchart",
+      "type": "bargauge",
       "title": "Traffic by node",
-      "description": "",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "${ds}"
       },
       "gridPos": {
-        "x": 14,
-        "y": 13,
-        "w": 10,
-        "h": 11
+        "x": 16,
+        "y": 11,
+        "w": 8,
+        "h": 12
       },
       "targets": [
         {
@@ -812,14 +993,10 @@
       "fieldConfig": {
         "defaults": {
           "unit": "bytes",
+          "min": 0,
           "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "lineWidth": 1,
-            "fillOpacity": 80,
-            "gradientMode": "hue",
-            "axisPlacement": "auto"
+            "mode": "fixed",
+            "fixedColor": "#3b82f6"
           },
           "thresholds": {
             "mode": "absolute",
@@ -835,34 +1012,35 @@
         "overrides": []
       },
       "options": {
-        "orientation": "horizontal",
-        "xTickLabelRotation": 0,
-        "showValue": "auto",
-        "stacking": "none",
-        "legend": {
-          "displayMode": "hidden",
-          "placement": "bottom",
-          "showLegend": false,
-          "calcs": []
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": true
         },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none"
-        }
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "valueMode": "text",
+        "namePlacement": "left",
+        "showUnfilled": true,
+        "sizing": "manual",
+        "minVizHeight": 14,
+        "maxVizHeight": 18,
+        "minVizWidth": 8
       }
     },
     {
       "id": 22,
       "type": "table",
       "title": "Top 5 accounts per node",
-      "description": "If one account owns most of a node, that is your answer.",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "${ds}"
       },
       "gridPos": {
         "x": 0,
-        "y": 24,
+        "y": 23,
         "w": 24,
         "h": 12
       },
@@ -879,6 +1057,7 @@
           "rawSql": "SELECT\n    node_name,\n    username,\n    bytes,\n    round(100 * bytes / nullIf(sum(bytes) OVER (PARTITION BY node_name), 0), 1) AS pct_of_node\nFROM\n(\n    SELECT node_name, username, sum(bytes) AS bytes\n    FROM remnawave.v_usage\n    WHERE $__timeFilter(ts5) AND has([${node:sqlstring}], node_name)\n    GROUP BY node_name, username\n)\nORDER BY node_name ASC, bytes DESC\nLIMIT 5 BY node_name"
         }
       ],
+      "description": "If one account owns most of a node, that is your answer.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -886,8 +1065,9 @@
             "cellOptions": {
               "type": "auto"
             },
-            "filterable": true,
-            "inspect": false
+            "filterable": false,
+            "inspect": false,
+            "minWidth": 70
           },
           "color": {
             "mode": "thresholds"
@@ -907,12 +1087,71 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "node_name"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Node"
+              },
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "username"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Account"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "bytes"
             },
             "properties": [
               {
+                "id": "displayName",
+                "value": "Traffic"
+              },
+              {
                 "id": "unit",
                 "value": "bytes"
+              },
+              {
+                "id": "custom.width",
+                "value": 420
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#3b82f6"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 420
               }
             ]
           },
@@ -923,12 +1162,28 @@
             },
             "properties": [
               {
+                "id": "displayName",
+                "value": "Share of node"
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 220
+              },
+              {
                 "id": "thresholds",
                 "value": {
                   "mode": "absolute",
                   "steps": [
                     {
-                      "color": "text",
+                      "color": "green",
                       "value": null
                     },
                     {
@@ -947,14 +1202,30 @@
                 }
               },
               {
-                "id": "custom.cellOptions",
+                "id": "color",
                 "value": {
-                  "type": "color-text"
+                  "mode": "thresholds"
                 }
               },
               {
-                "id": "unit",
-                "value": "percent"
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "custom.width",
+                "value": 220
               }
             ]
           }
@@ -962,16 +1233,34 @@
       },
       "options": {
         "showHeader": true,
+        "cellHeight": "sm",
         "footer": {
           "show": false,
           "reducer": [
             "sum"
           ],
+          "countRows": false,
           "fields": ""
-        },
-        "cellHeight": "sm",
-        "sortBy": []
+        }
       }
     }
-  ]
+  ],
+  "links": [
+    {
+      "title": "Remnawave",
+      "type": "dashboards",
+      "tags": [
+        "remnanode-exporter"
+      ],
+      "asDropdown": false,
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false,
+      "icon": "external link",
+      "tooltip": "",
+      "url": ""
+    }
+  ],
+  "fiscalYearStartMonth": 0,
+  "liveNow": false
 }
