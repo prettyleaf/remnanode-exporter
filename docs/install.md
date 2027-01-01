@@ -93,8 +93,26 @@ Valkey в панели стартует с `--port 0`: TCP выключен, с�
 Если у вас она всё-таки слушает порт:
 
 ```env
-REDIS_URL=redis://:password@host:6379/0        # только пароль
-REDIS_URL=redis://user:password@host:6379/0    # ACL, REDIS_USERNAME панели 3.3.0+
+REDIS_URL=redis://:password@host:6379/1        # только пароль
+REDIS_URL=redis://user:password@host:6379/1    # ACL, REDIS_USERNAME панели 3.3.0+
+```
+
+### Номер базы Valkey
+
+Панель пишет стримы в базу `REDIS_DB` из своего `.env`, по умолчанию `1`. В
+`REDIS_URL` должна стоять та же: `?db=1` у сокета, `/1` у TCP. Если номер
+другой, ошибок не будет — экспортер молча ждёт на пустых стримах, а в ClickHouse
+есть только ноды, юзеры и устройства. До v0.4.5 включительно `.env.example`
+указывал базу `0`; в старом `.env` строку нужно поправить руками:
+
+```env
+REDIS_URL=unix:///var/run/valkey/valkey.sock?db=1
+```
+
+Проверить, что данные пошли:
+
+```bash
+curl -s http://127.0.0.1:9102/metrics | grep 'rows_inserted_total{table="user_usage"}'
 ```
 
 ## API-токен
