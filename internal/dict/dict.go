@@ -496,6 +496,7 @@ type apiNode struct {
 	Name        string   `json:"name"`
 	CountryCode string   `json:"countryCode"`
 	Address     string   `json:"address"`
+	IsDisabled  bool     `json:"isDisabled"`
 	Tags        []string `json:"tags"`
 	Provider    *struct {
 		Name string `json:"name"`
@@ -526,6 +527,19 @@ func nodeRow(n apiNode, now time.Time) []any {
 	return []any{uint64(n.ID), n.UUID, n.Name, n.CountryCode, n.Address, provider, tags, now}
 }
 
+// reportDisabled republishes which nodes are disabled. Reset first, so a node
+// deleted or renamed in the panel does not linger under its old labels.
+func reportDisabled(nodes []apiNode) {
+	metrics.NodeDisabled.Reset()
+	for _, n := range nodes {
+		v := 0.0
+		if n.IsDisabled {
+			v = 1
+		}
+		metrics.NodeDisabled.WithLabelValues(n.UUID, n.Name).Set(v)
+	}
+}
+
 // syncNodes rewrites dim_nodes from /api/nodes and refreshes the set of the
 // panel's own addresses.
 func (s *Syncer) syncNodes(ctx context.Context) error {
@@ -538,6 +552,8 @@ func (s *Syncer) syncNodes(ctx context.Context) error {
 
 	s.infra.replace(nodeAddresses(ctx, decoded.Response, lookupHost))
 	metrics.DictSize.WithLabelValues("infra_ips").Set(float64(s.infra.Len()))
+
+	reportDisabled(decoded.Response)
 
 	rows := make([][]any, 0, len(decoded.Response))
 	for _, n := range decoded.Response {
