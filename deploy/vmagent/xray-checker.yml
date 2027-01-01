@@ -1,0 +1,9 @@
+# Scrape config for xray-checker (deploy/xray-checker). Runs on the checker's
+# own server, next to it. See docs/pings.md.
+
+- job_name: xray-checker
+  scrape_interval: 30s
+  static_configs:
+    - targets: ['127.0.0.1:2112']
+      labels:
+        instance: "checker"

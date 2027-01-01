@@ -1,0 +1,316 @@
+# Ноды и панель. Источник — Prometheus / VictoriaMetrics с uid `prometheus`:
+# /metrics панели, node_exporter, метрики самого экспортера.
+#
+# Порог — params в конце каждого правила, выдержка — `for`.
+apiVersion: 1
+
+x-notify: &notify
+  receiver: remnawave-telegram
+  group_by: [grafana_folder, alertname]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 12h
+
+groups:
+  - orgId: 1
+    name: Ноды
+    folder: Remnawave
+    interval: 1m
+    rules:
+      # Отключённые в панели ноды не считаются: о них знает экспортер
+      # (remnanode_exporter_node_disabled, нужен REMNAWAVE_API_TOKEN).
+      - uid: rw-node-down
+        title: Нода недоступна
+        condition: threshold
+        for: 2m
+        noDataState: OK
+        execErrState: KeepLast
+        dashboardUid: rw-nodes
+        panelId: 10
+        labels: {source: remnanode-exporter, severity: critical}
+        annotations:
+          __dashboardUid__: rw-nodes
+          __panelId__: '10'
+          summary: '{{ $labels.node_name }}: нет связи с панелью'
+          object: '{{ $labels.node_name }}'
+        notification_settings: *notify
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: {from: 600, to: 0}
+            model:
+              refId: value
+              instant: true
+              range: false
+              expr: |
+                (
+                  max by (node_uuid) (remnawave_node_status)
+                  unless on (node_uuid) (max by (node_uuid) (remnanode_exporter_node_disabled) == 1)
+                )
+                * on (node_uuid) group_left (node_name) max by (node_uuid, node_name) (remnawave_node_basic_info)
+          - refId: threshold
+            datasourceUid: __expr__
+            model:
+              refId: threshold
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: {type: lt, params: [1]}
+
+      # Панель видит ноду, а пользователи — нет: так выглядит блокировка адреса.
+      # Сравнивается доля ноды в общем онлайне, а не само число, поэтому ночной
+      # спад не мешает. Ноды со средним онлайном меньше 20 не проверяются; если
+      # нода в панели одна, правило не сработает никогда.
+      - uid: rw-node-online-drop
+        title: Онлайн на ноде обвалился
+        condition: threshold
+        for: 5m
+        noDataState: OK
+        execErrState: KeepLast
+        dashboardUid: rw-nodes
+        panelId: 20
+        labels: {source: remnanode-exporter, severity: critical}
+        annotations:
+          __dashboardUid__: rw-nodes
+          __panelId__: '20'
+          summary: '{{ $labels.node_name }}: нода на связи, но её доля онлайна — {{ printf "%.0f" $values.value.Value }}% от обычной. Похоже на блокировку'
+          object: '{{ $labels.node_name }}'
+        notification_settings: *notify
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: {from: 21600, to: 0}
+            model:
+              refId: value
+              instant: true
+              range: false
+              expr: |
+                100
+                * (
+                  max by (node_uuid) (remnawave_node_online_users)
+                  / scalar(sum(max by (node_uuid) (remnawave_node_online_users)))
+                )
+                / (
+                  (max by (node_uuid) (avg_over_time(remnawave_node_online_users[6h] offset 15m)) >= 20)
+                  / scalar(sum(max by (node_uuid) (avg_over_time(remnawave_node_online_users[6h] offset 15m))))
+                )
+                * on (node_uuid) group_left (node_name) max by (node_uuid, node_name) (remnawave_node_basic_info)
+                and on (node_uuid) (max by (node_uuid) (remnawave_node_status) == 1)
+          - refId: threshold
+            datasourceUid: __expr__
+            model:
+              refId: threshold
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: {type: lt, params: [30]}
+
+      - uid: rw-node-memory
+        title: Память ноды заканчивается
+        condition: threshold
+        for: 10m
+        noDataState: OK
+        execErrState: KeepLast
+        dashboardUid: rw-nodes
+        panelId: 10
+        labels: {source: remnanode-exporter, severity: warning}
+        annotations:
+          __dashboardUid__: rw-nodes
+          __panelId__: '10'
+          summary: '{{ $labels.node_name }}: занято {{ printf "%.0f" $values.value.Value }}% памяти'
+          object: '{{ $labels.node_name }}'
+        notification_settings: *notify
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: {from: 600, to: 0}
+            model:
+              refId: value
+              instant: true
+              range: false
+              expr: |
+                100 * (1 - max by (node_uuid) (remnawave_node_memory_free_bytes) / max by (node_uuid) (remnawave_node_memory_total_bytes))
+                * on (node_uuid) group_left (node_name) max by (node_uuid, node_name) (remnawave_node_basic_info)
+          - refId: threshold
+            datasourceUid: __expr__
+            model:
+              refId: threshold
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: {type: gt, params: [90]}
+
+      - uid: rw-node-load
+        title: Нода перегружена
+        condition: threshold
+        for: 15m
+        noDataState: OK
+        execErrState: KeepLast
+        dashboardUid: rw-nodes
+        panelId: 10
+        labels: {source: remnanode-exporter, severity: warning}
+        annotations:
+          __dashboardUid__: rw-nodes
+          __panelId__: '10'
+          summary: '{{ $labels.node_name }}: load average — {{ printf "%.0f" $values.value.Value }}% от числа ядер'
+          object: '{{ $labels.node_name }}'
+        notification_settings: *notify
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: {from: 600, to: 0}
+            model:
+              refId: value
+              instant: true
+              range: false
+              expr: |
+                100 * max by (node_uuid) (remnawave_node_cpu_load_avg_5m) / max by (node_uuid) (remnawave_node_cpu_count)
+                * on (node_uuid) group_left (node_name) max by (node_uuid, node_name) (remnawave_node_basic_info)
+          - refId: threshold
+            datasourceUid: __expr__
+            model:
+              refId: threshold
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: {type: gt, params: [200]}
+
+      # Это и следующее правило — по node_exporter: проверяются все серверы, где
+      # он стоит, включая сервер панели. Нет node_exporter — правила молчат.
+      - uid: rw-host-cpu
+        title: Процессор загружен
+        condition: threshold
+        for: 10m
+        noDataState: OK
+        execErrState: KeepLast
+        dashboardUid: rw-nodes
+        panelId: 10
+        labels: {source: remnanode-exporter, severity: warning}
+        annotations:
+          __dashboardUid__: rw-nodes
+          __panelId__: '10'
+          summary: '{{ $labels.instance }}: процессор занят на {{ printf "%.0f" $values.value.Value }}%'
+          object: '{{ $labels.instance }}'
+        notification_settings: *notify
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: {from: 600, to: 0}
+            model:
+              refId: value
+              instant: true
+              range: false
+              expr: |
+                100 - 100 * avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m]))
+          - refId: threshold
+            datasourceUid: __expr__
+            model:
+              refId: threshold
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: {type: gt, params: [90]}
+
+      - uid: rw-host-disk
+        title: Место на диске заканчивается
+        condition: threshold
+        for: 10m
+        noDataState: OK
+        execErrState: KeepLast
+        dashboardUid: rw-nodes
+        panelId: 10
+        labels: {source: remnanode-exporter, severity: warning}
+        annotations:
+          __dashboardUid__: rw-nodes
+          __panelId__: '10'
+          summary: '{{ $labels.instance }}: {{ $labels.mountpoint }} занят на {{ printf "%.0f" $values.value.Value }}%'
+          object: '{{ $labels.instance }} {{ $labels.mountpoint }}'
+        notification_settings: *notify
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: {from: 600, to: 0}
+            model:
+              refId: value
+              instant: true
+              range: false
+              expr: |
+                100 * max by (instance, mountpoint) (
+                  1 - node_filesystem_avail_bytes{fstype=~"ext[234]|xfs|btrfs|zfs"} / node_filesystem_size_bytes{fstype=~"ext[234]|xfs|btrfs|zfs"}
+                )
+          - refId: threshold
+            datasourceUid: __expr__
+            model:
+              refId: threshold
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: {type: gt, params: [85]}
+
+      - uid: rw-panel-silent
+        title: Нет метрик панели
+        condition: threshold
+        for: 5m
+        noDataState: OK
+        execErrState: Alerting
+        dashboardUid: rw-nodes
+        panelId: 10
+        labels: {source: remnanode-exporter, severity: critical}
+        annotations:
+          __dashboardUid__: rw-nodes
+          __panelId__: '10'
+          summary: 'Панель не отдаёт /metrics: лежит она сама, vmagent или связь с ним. Алерты по нодам сейчас не работают'
+          object: '/metrics панели снова приходят'
+        notification_settings: *notify
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: {from: 600, to: 0}
+            model:
+              refId: value
+              instant: true
+              range: false
+              expr: |
+                absent(remnawave_node_status)
+          - refId: threshold
+            datasourceUid: __expr__
+            model:
+              refId: threshold
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: {type: gt, params: [0]}
+
+      - uid: rw-exporter-lag
+        title: Экспортер отстаёт от стрима
+        condition: threshold
+        for: 10m
+        noDataState: OK
+        execErrState: KeepLast
+        dashboardUid: rw-nodes
+        panelId: 10
+        labels: {source: remnanode-exporter, severity: warning}
+        annotations:
+          __dashboardUid__: rw-nodes
+          __panelId__: '10'
+          summary: '{{ $labels.stream }}: не обработано {{ printf "%.0f" $values.value.Value }} сообщений, панель скоро начнёт обрезать стрим'
+          object: '{{ $labels.stream }}'
+        notification_settings: *notify
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: {from: 600, to: 0}
+            model:
+              refId: value
+              instant: true
+              range: false
+              expr: |
+                max by (stream) (remnanode_exporter_stream_pending)
+          - refId: threshold
+            datasourceUid: __expr__
+            model:
+              refId: threshold
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: {type: gt, params: [10000]}

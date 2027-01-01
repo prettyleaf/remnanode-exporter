@@ -1,0 +1,17 @@
+# Scrape config for the panel's own /metrics: node status, online, memory,
+# load, traffic. The Nodes and Node dashboards and alerting/nodes.yml are
+# built on it.
+#
+# Goes next to the other jobs on the panel server, e.g.
+# /opt/monitoring/vmagent/conf.d/. METRICS_USER and METRICS_PASS are in the
+# panel's .env; the stock compose file publishes the port on 127.0.0.1:3001.
+
+- job_name: remnawave
+  scrape_interval: 30s
+  static_configs:
+    - targets: ['127.0.0.1:3001']
+      labels:
+        instance: "panel"
+  basic_auth:
+    username: admin
+    password: "METRICS_PASS из .env панели"
