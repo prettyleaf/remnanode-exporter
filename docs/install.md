@@ -156,8 +156,10 @@ REDIS_URL=redis://user:password@host:6379/0    # ACL, REDIS_USERNAME панел�
 
 `http://127.0.0.1:9102/metrics` — прочитано и провалено сообщений по стримам,
 вставлено строк, латентность вставки, размеры справочников и
-`remnanode_exporter_stream_pending` — отставание от стрима. Его и стоит алертить:
-если растёт, панель скоро начнёт обрезать стрим по `EXPORT_TO_STREAM_MAXLEN`.
+`remnanode_exporter_stream_pending` — отставание от стрима: если растёт, панель
+скоро начнёт обрезать стрим по `EXPORT_TO_STREAM_MAXLEN`, на это есть
+[готовый алерт](alerts.md). `remnanode_exporter_node_disabled` отличает ноду,
+отключённую в панели, от упавшей.
 `/healthz` пингует Redis.
 
 Scrape-конфиг для vmagent/Prometheus —
