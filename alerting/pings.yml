@@ -1,0 +1,152 @@
+# Доступность и пинги глазами абонента. Источник — xray-checker, метрики лежат
+# в том же Prometheus (uid `prometheus`). Нет чекера — правила молчат.
+# Установка — docs/pings.md.
+apiVersion: 1
+
+x-notify: &notify
+  receiver: remnawave-telegram
+  group_by: [grafana_folder, alertname]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 12h
+
+groups:
+  - orgId: 1
+    name: Пинги
+    folder: Remnawave
+    interval: 1m
+    rules:
+      - uid: rw-ping-down
+        title: Локация не работает
+        condition: threshold
+        for: 5m
+        noDataState: OK
+        execErrState: KeepLast
+        dashboardUid: rw-pings
+        panelId: 12
+        labels: {source: remnanode-exporter, severity: critical}
+        annotations:
+          __dashboardUid__: rw-pings
+          __panelId__: '12'
+          summary: '{{ $labels.name }}: подключиться через неё не получается'
+          object: '{{ $labels.name }}'
+        notification_settings: *notify
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: {from: 600, to: 0}
+            model:
+              refId: value
+              instant: true
+              range: false
+              expr: |
+                min by (name) (xray_proxy_status)
+          - refId: threshold
+            datasourceUid: __expr__
+            model:
+              refId: threshold
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: {type: lt, params: [1]}
+
+      # Медиана за 15 минут против медианы за сутки: хуже на 50% и на 100 мс
+      # сразу, и так ещё 10 минут. Разовый выброс медиану не сдвигает, так что
+      # сообщение приходит минут через 20 после настоящего скачка. Если новый
+      # пинг держится больше половины суток, он сам становится «обычным».
+      - uid: rw-ping-slow
+        title: Пинг вырос и держится
+        condition: threshold
+        for: 10m
+        noDataState: OK
+        execErrState: KeepLast
+        dashboardUid: rw-pings
+        panelId: 11
+        labels: {source: remnanode-exporter, severity: warning}
+        annotations:
+          __dashboardUid__: rw-pings
+          __panelId__: '11'
+          summary: '{{ $labels.name }}: {{ printf "%.0f" $values.current.Value }} мс вместо обычных {{ printf "%.0f" $values.usual.Value }}'
+          object: '{{ $labels.name }}'
+        notification_settings: *notify
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: {from: 900, to: 0}
+            model:
+              refId: value
+              instant: true
+              range: false
+              expr: |
+                (
+                  100 * (
+                    quantile_over_time(0.5, (max by (name) (xray_proxy_latency_ms) > 0)[15m:1m])
+                    / quantile_over_time(0.5, (max by (name) (xray_proxy_latency_ms) > 0)[1d:5m] offset 30m)
+                    - 1
+                  )
+                )
+                and on (name) (
+                  quantile_over_time(0.5, (max by (name) (xray_proxy_latency_ms) > 0)[15m:1m])
+                  - quantile_over_time(0.5, (max by (name) (xray_proxy_latency_ms) > 0)[1d:5m] offset 30m)
+                  > 100
+                )
+          - refId: current
+            datasourceUid: prometheus
+            relativeTimeRange: {from: 900, to: 0}
+            model:
+              refId: current
+              instant: true
+              range: false
+              expr: |
+                quantile_over_time(0.5, (max by (name) (xray_proxy_latency_ms) > 0)[15m:1m])
+          - refId: usual
+            datasourceUid: prometheus
+            relativeTimeRange: {from: 900, to: 0}
+            model:
+              refId: usual
+              instant: true
+              range: false
+              expr: |
+                quantile_over_time(0.5, (max by (name) (xray_proxy_latency_ms) > 0)[1d:5m] offset 30m)
+          - refId: threshold
+            datasourceUid: __expr__
+            model:
+              refId: threshold
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: {type: gt, params: [50]}
+
+      - uid: rw-checker-silent
+        title: xray-checker молчит
+        condition: threshold
+        for: 10m
+        noDataState: OK
+        execErrState: KeepLast
+        dashboardUid: rw-pings
+        panelId: 10
+        labels: {source: remnanode-exporter, severity: warning}
+        annotations:
+          __dashboardUid__: rw-pings
+          __panelId__: '10'
+          summary: 'Нет метрик xray-checker: пинги и доступность локаций сейчас не проверяются'
+          object: 'Метрики снова приходят'
+        notification_settings: *notify
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: {from: 600, to: 0}
+            model:
+              refId: value
+              instant: true
+              range: false
+              expr: |
+                absent(xray_proxy_status) and on () (count(count_over_time(xray_proxy_status[1d])) > 0)
+          - refId: threshold
+            datasourceUid: __expr__
+            model:
+              refId: threshold
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: {type: gt, params: [0]}

@@ -1,0 +1,55 @@
+# Куда и в каком виде слать. Токен, чат и тред берутся из окружения Grafana:
+#
+#   TELEGRAM_BOT_TOKEN   обязательно
+#   TELEGRAM_CHAT_ID     обязательно
+#   TELEGRAM_THREAD_ID   необязательно: id темы в супергруппе; пусто — в общий чат
+#
+# Без первых двух Grafana не запустится: contact point без токена — ошибка
+# provisioning. Подробности — docs/alerts.md.
+#
+# Правила ссылаются на contact point напрямую (notification_settings), поэтому
+# общая политика уведомлений Grafana и чужие алерты остаются нетронутыми.
+apiVersion: 1
+
+contactPoints:
+  # Состояния: пришло «сломалось», потом придёт «восстановилось».
+  - orgId: 1
+    name: remnawave-telegram
+    receivers:
+      - uid: rw-telegram
+        type: telegram
+        settings: &telegram
+          bottoken: $TELEGRAM_BOT_TOKEN
+          chatid: $TELEGRAM_CHAT_ID
+          message_thread_id: $TELEGRAM_THREAD_ID
+          parse_mode: HTML
+          disable_web_page_preview: true
+          message: '{{ template "remnawave.telegram" . }}'
+
+  # События по аккаунтам: «восстановилось» для торрента смысла не имеет.
+  - orgId: 1
+    name: remnawave-telegram-events
+    receivers:
+      - uid: rw-telegram-events
+        type: telegram
+        disableResolveMessage: true
+        settings: *telegram
+
+templates:
+  - orgId: 1
+    name: remnawave
+    # Не больше 20 строк на алерт: у Telegram лимит 4096 символов, а
+    # обрезанный посередине тега HTML он не примет вовсе.
+    template: |
+      {{ define "remnawave.telegram" -}}
+      {{ if .Alerts.Firing -}}
+      {{ if eq .CommonLabels.severity "critical" }}🔴{{ else if eq .CommonLabels.severity "warning" }}🟠{{ else }}🔵{{ end }} <b>{{ .CommonLabels.alertname | html }}</b>
+      {{ range $i, $a := .Alerts.Firing }}{{ if lt $i 20 }}• {{ $a.Annotations.summary | html }}
+      {{ end }}{{ end }}{{ if gt (len .Alerts.Firing) 20 }}… всего {{ len .Alerts.Firing }}
+      {{ end }}{{ end -}}
+      {{ if .Alerts.Resolved -}}
+      ✅ <b>Восстановилось: {{ .CommonLabels.alertname | html }}</b>
+      {{ range $i, $a := .Alerts.Resolved }}{{ if lt $i 20 }}• {{ $a.Annotations.object | html }}
+      {{ end }}{{ end }}{{ end -}}
+      {{ with (index .Alerts 0).DashboardURL }}<a href="{{ . }}">Открыть дашборд</a>{{ end }}
+      {{- end }}

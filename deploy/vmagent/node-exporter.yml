@@ -1,0 +1,12 @@
+# Scrape config for node_exporter on a node. The panel knows a node's memory,
+# load and network, but not its CPU and disk — those come from here.
+#
+# `instance` has to be the node's name exactly as the panel shows it: that is
+# the only thing the two sources have in common.
+
+- job_name: node
+  scrape_interval: 30s
+  static_configs:
+    - targets: ['127.0.0.1:9100']
+      labels:
+        instance: "имя-ноды-как-в-панели"

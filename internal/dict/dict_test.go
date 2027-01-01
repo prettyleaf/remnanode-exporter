@@ -13,6 +13,10 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/prometheus/client_golang/prometheus/testutil"
+
+	"remnanode-exporter/internal/metrics"
 )
 
 // okConfiguration is a full /api/system/configuration body as Remnawave 3.2.0
@@ -710,5 +714,27 @@ func TestTorrentReportsAreStoredOnce(t *testing.T) {
 	s.markTorrentReportsStored([]torrentReport{{ID: 1000, CreatedAt: newest.Add(time.Hour).Format(time.RFC3339Nano)}})
 	if len(s.torrentStored) != 1 {
 		t.Errorf("remembered %d reports, want only the newest", len(s.torrentStored))
+	}
+}
+
+func TestReportDisabled(t *testing.T) {
+	var resp nodesResponse
+	body := `{"response":[{"id":1,"uuid":"a","name":"node-1","isDisabled":false},{"id":2,"uuid":"b","name":"node-2","isDisabled":true}]}`
+	if err := json.Unmarshal([]byte(body), &resp); err != nil {
+		t.Fatal(err)
+	}
+	reportDisabled(resp.Response)
+	if got := testutil.ToFloat64(metrics.NodeDisabled.WithLabelValues("a", "node-1")); got != 0 {
+		t.Errorf("enabled node reported as %v, want 0", got)
+	}
+	if got := testutil.ToFloat64(metrics.NodeDisabled.WithLabelValues("b", "node-2")); got != 1 {
+		t.Errorf("disabled node reported as %v, want 1", got)
+	}
+
+	// Renamed: the old series must not linger next to the new one.
+	resp.Response[1].Name = "node-2-new"
+	reportDisabled(resp.Response)
+	if got := testutil.CollectAndCount(metrics.NodeDisabled); got != 2 {
+		t.Errorf("%d series after a rename, want 2", got)
 	}
 }

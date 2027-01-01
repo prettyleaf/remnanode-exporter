@@ -1,0 +1,30 @@
+# xray-checker on a server of its own: connects through every location of a
+# real subscription once a minute and reports whether it worked and how long
+# the answer took. Setup: docs/pings.md.
+services:
+  xray-checker:
+    image: kutovoys/xray-checker:v1.3.1
+    container_name: xray-checker
+    restart: unless-stopped
+    environment:
+      SUBSCRIPTION_URL: ${SUBSCRIPTION_URL:?set SUBSCRIPTION_URL in .env}
+      # Once an hour. The default of 5 minutes makes 288 fetches a day, which
+      # is what Abuse Radar flags accounts for.
+      SUBSCRIPTION_UPDATE_INTERVAL: ${SUBSCRIPTION_UPDATE_INTERVAL:-3600}
+      PROXY_CHECK_INTERVAL: ${PROXY_CHECK_INTERVAL:-60}
+      # One small request through the proxy; the latency is the time to its
+      # first byte.
+      PROXY_CHECK_METHOD: status
+      PROXY_STATUS_CHECK_URL: ${PROXY_STATUS_CHECK_URL:-http://cp.cloudflare.com/generate_204}
+      # Well under the interval, so that a dead location does not delay the
+      # next round.
+      PROXY_TIMEOUT: ${PROXY_TIMEOUT:-15}
+      SIMULATE_LATENCY: "false"
+    ports:
+      # For the local vmagent only: the page lists every location.
+      - "${METRICS_BIND:-127.0.0.1}:2112:2112"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

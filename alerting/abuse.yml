@@ -1,0 +1,223 @@
+# Аккаунты. Источник — ClickHouse экспортера, датасорс с uid `clickhouse`.
+#
+# Порог стоит прямо в SQL (HAVING / WHERE): так в Grafana попадают только
+# нарушители, а не каждый аккаунт панели. Окно — relativeTimeRange, в секундах.
+apiVersion: 1
+
+x-notify: &notify
+  receiver: remnawave-telegram
+  group_by: [grafana_folder, alertname]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 12h
+
+x-events: &events
+  receiver: remnawave-telegram-events
+  group_by: [grafana_folder, alertname]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 24h
+
+groups:
+  - orgId: 1
+    name: Аккаунты
+    folder: Remnawave
+    interval: 5m
+    rules:
+      # 60 — красная зона в таблице Abuse Radar за те же 6 часов.
+      - uid: rw-abuse-score
+        title: Подозрительный аккаунт
+        condition: threshold
+        for: 0s
+        keepFiringFor: 1h
+        noDataState: OK
+        execErrState: KeepLast
+        dashboardUid: rw-abuse-radar
+        panelId: 10
+        labels: {source: remnanode-exporter, severity: warning}
+        annotations:
+          __dashboardUid__: rw-abuse-radar
+          __panelId__: '10'
+          summary: '{{ $labels.username }}: score {{ printf "%.0f" $values.value.Value }} за 6 часов'
+          object: '{{ $labels.username }}'
+        notification_settings: *events
+        data:
+          - refId: value
+            datasourceUid: clickhouse
+            relativeTimeRange: {from: 21600, to: 0}
+            model:
+              refId: value
+              editorType: sql
+              format: 1
+              rawSql: |
+                SELECT username, score
+                FROM remnawave.v_user_abuse(from = $__fromTime, to = $__toTime)
+                WHERE score >= 60
+          - refId: threshold
+            datasourceUid: __expr__
+            model:
+              refId: threshold
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: {type: gt, params: [0]}
+
+      - uid: rw-torrent
+        title: Торренты
+        condition: threshold
+        for: 0s
+        keepFiringFor: 1h
+        noDataState: OK
+        execErrState: KeepLast
+        dashboardUid: rw-abuse-radar
+        panelId: 50
+        labels: {source: remnanode-exporter, severity: info}
+        annotations:
+          __dashboardUid__: rw-abuse-radar
+          __panelId__: '50'
+          summary: '{{ $labels.username }}: отчётов Torrent Blocker за 15 минут — {{ printf "%.0f" $values.value.Value }}'
+          object: '{{ $labels.username }}'
+        notification_settings: *events
+        data:
+          - refId: value
+            datasourceUid: clickhouse
+            relativeTimeRange: {from: 900, to: 0}
+            model:
+              refId: value
+              editorType: sql
+              format: 1
+              rawSql: |
+                SELECT username, count() AS reports
+                FROM remnawave.v_torrent_reports
+                WHERE $__timeFilter(ts)
+                GROUP BY username
+          - refId: threshold
+            datasourceUid: __expr__
+            model:
+              refId: threshold
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: {type: gt, params: [0]}
+
+      # 200 Мбит/с в среднем за 30 минут. Каскадные ноды исключены так же, как
+      # в score: все их адреса — адреса самой панели.
+      - uid: rw-heavy-account
+        title: Аккаунт занимает канал
+        condition: threshold
+        for: 0s
+        keepFiringFor: 30m
+        noDataState: OK
+        execErrState: KeepLast
+        dashboardUid: rw-node-load
+        panelId: 11
+        labels: {source: remnanode-exporter, severity: warning}
+        annotations:
+          __dashboardUid__: rw-node-load
+          __panelId__: '11'
+          summary: '{{ $labels.username }} на {{ $labels.node_name }}: в среднем {{ printf "%.0f" $values.value.Value }} Мбит/с за полчаса'
+          object: '{{ $labels.username }} на {{ $labels.node_name }}'
+        notification_settings: *events
+        data:
+          - refId: value
+            datasourceUid: clickhouse
+            relativeTimeRange: {from: 1800, to: 0}
+            model:
+              refId: value
+              editorType: sql
+              format: 1
+              rawSql: |
+                SELECT username, node_name, sum(bytes) * 8 / 1e6 / 1800 AS mbps
+                FROM remnawave.v_usage
+                WHERE $__timeFilter(ts5)
+                  AND user_id NOT IN (
+                    SELECT user_id FROM remnawave.user_conn_5m
+                    WHERE $__timeFilter(ts5)
+                    GROUP BY user_id
+                    HAVING uniqMerge(infra_ips) > 0 AND uniqMerge(infra_ips) >= uniqMerge(ips)
+                )
+                GROUP BY username, node_name
+                HAVING mbps >= 200
+          - refId: threshold
+            datasourceUid: __expr__
+            model:
+              refId: threshold
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: {type: gt, params: [0]}
+
+      - uid: rw-sub-flood
+        title: Подписку долбят запросами
+        condition: threshold
+        for: 0s
+        keepFiringFor: 1h
+        noDataState: OK
+        execErrState: KeepLast
+        dashboardUid: rw-sub-requests
+        panelId: 20
+        labels: {source: remnanode-exporter, severity: info}
+        annotations:
+          __dashboardUid__: rw-sub-requests
+          __panelId__: '20'
+          summary: '{{ $labels.username }}: {{ printf "%.0f" $values.value.Value }} запросов подписки за час'
+          object: '{{ $labels.username }}'
+        notification_settings: *events
+        data:
+          - refId: value
+            datasourceUid: clickhouse
+            relativeTimeRange: {from: 3600, to: 0}
+            model:
+              refId: value
+              editorType: sql
+              format: 1
+              rawSql: |
+                SELECT username, count() AS requests
+                FROM remnawave.v_sub_requests
+                WHERE $__timeFilter(ts)
+                GROUP BY username
+                HAVING requests >= 100
+          - refId: threshold
+            datasourceUid: __expr__
+            model:
+              refId: threshold
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: {type: gt, params: [0]}
+
+      - uid: rw-no-data
+        title: В ClickHouse не приходят данные
+        condition: threshold
+        for: 5m
+        noDataState: OK
+        execErrState: Alerting
+        dashboardUid: rw-node-load
+        panelId: 10
+        labels: {source: remnanode-exporter, severity: critical}
+        annotations:
+          __dashboardUid__: rw-node-load
+          __panelId__: '10'
+          summary: 'Нет новых записей о трафике дольше 25 минут: проверьте экспортер, ClickHouse и экспорт в стримы на панели'
+          object: 'Данные снова приходят'
+        notification_settings: *notify
+        data:
+          - refId: value
+            datasourceUid: clickhouse
+            relativeTimeRange: {from: 600, to: 0}
+            model:
+              refId: value
+              editorType: sql
+              format: 1
+              rawSql: |
+                SELECT dateDiff('minute', max(ts5), now()) AS minutes
+                FROM remnawave.usage_5m
+                WHERE ts5 > now() - INTERVAL 1 DAY
+          - refId: threshold
+            datasourceUid: __expr__
+            model:
+              refId: threshold
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: {type: gt, params: [25]}

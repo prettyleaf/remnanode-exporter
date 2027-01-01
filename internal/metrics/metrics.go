@@ -50,6 +50,14 @@ var (
 		Help: "Number of entries in a resolved dictionary.",
 	}, []string{"dict"})
 
+	// NodeDisabled marks nodes switched off in the panel. The panel's own
+	// metrics report such a node the same way as a dead one, so the dashboards
+	// and the alert rules need this to tell the two apart.
+	NodeDisabled = promauto.NewGaugeVec(prometheus.GaugeOpts{
+		Name: "remnanode_exporter_node_disabled",
+		Help: "Whether a node is disabled in the panel (1) or not (0).",
+	}, []string{"node_uuid", "node_name"})
+
 	// DictErrors counts dictionary refresh failures.
 	DictErrors = promauto.NewCounterVec(prometheus.CounterOpts{
 		Name: "remnanode_exporter_dict_refresh_errors_total",
