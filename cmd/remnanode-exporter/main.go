@@ -172,8 +172,8 @@ func newLogger(level string) *slog.Logger {
 	return slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: lvl}))
 }
 
-// newRedis accepts both TCP (redis://host:6379/0) and the unix socket the
-// Remnawave compose file exposes (unix:///var/run/valkey/valkey.sock).
+// newRedis accepts both TCP (redis://host:6379/1) and the unix socket the
+// Remnawave compose file exposes (unix:///var/run/valkey/valkey.sock?db=1).
 func newRedis(rawURL string) (*redis.Client, error) {
 	opts, err := redis.ParseURL(rawURL)
 	if err != nil {

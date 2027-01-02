@@ -58,7 +58,7 @@ func Load() (Config, error) {
 	}
 
 	c := Config{
-		RedisURL:           env("REDIS_URL", "unix:///var/run/valkey/valkey.sock"),
+		RedisURL:           env("REDIS_URL", "unix:///var/run/valkey/valkey.sock?db=1"),
 		RedisGroup:         env("REDIS_GROUP", "remnanode-exporter"),
 		RedisConsumer:      env("REDIS_CONSUMER", host),
 		RedisBlock:         envDuration("REDIS_BLOCK", 5*time.Second),
